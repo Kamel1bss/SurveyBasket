@@ -5,5 +5,6 @@ public class MappingConfingurations : IRegister
     public void Register(TypeAdapterConfig config)
     {
 
+
     }
 }

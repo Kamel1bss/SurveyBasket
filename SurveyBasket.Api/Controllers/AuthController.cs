@@ -9,8 +9,11 @@ public class AuthController(IAuthService authService) : ControllerBase
     public async Task<IActionResult> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
     {
         var authResult = await _authService.GetTokenAsync(request.Email, request.Password, cancellationToken);
-        
-        return authResult is null ? BadRequest("Invalid login attempt.") : Ok(authResult);
+
+        return 
+            authResult.IsSuccess ?
+            Ok(authResult.Value) :
+            authResult.ToProblem(StatusCodes.Status400BadRequest);
     }
 
     [HttpPost("refresh")]
@@ -18,6 +21,9 @@ public class AuthController(IAuthService authService) : ControllerBase
     {
         var authResult = await _authService.GetRefreshTokenAsync(request.Token, request.RefreshToken, cancellationToken);
         
-        return authResult is null ? BadRequest("Invalid token.") : Ok(authResult);
+        return 
+            authResult.IsSuccess ?
+            Ok(authResult.Value) :
+            authResult.ToProblem(StatusCodes.Status400BadRequest);
     }
 }
